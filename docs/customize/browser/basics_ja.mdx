@@ -1,0 +1,27 @@
+---
+title: "基本"
+description: ""
+icon: "play"
+---
+
+
+---
+
+```python
+from browser_use import Agent, Browser, ChatBrowserUse
+
+browser = Browser(
+	headless=False,  # ブラウザウィンドウを表示
+	window_size={'width': 1000, 'height': 700},  # ウィンドウサイズを設定
+)
+
+agent = Agent(
+	task='Browser Use を検索',
+	browser=browser,
+	llm=ChatBrowserUse(),
+)
+
+
+async def main():
+	await agent.run()
+```

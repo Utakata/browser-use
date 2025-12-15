@@ -1,0 +1,31 @@
+---
+title: "基本"
+description: "ツールは、エージェントが世界と対話するための機能です。"
+icon: "play"
+mode: "wide"
+---
+
+
+## クイック例
+
+
+```python
+from browser_use import Tools, ActionResult, Browser
+
+tools = Tools()
+
+@tools.action('質問で人間に助けを求める')
+def ask_human(question: str, browser: Browser) -> ActionResult:
+    answer = input(f'{question} > ')
+    return f'人間が回答しました: {answer}'
+
+agent = Agent(
+    task='人間に助けを求める',
+    llm=llm,
+    tools=tools,
+)
+```
+
+<Note>
+決定論的な [Actor](/customize/actor/basics) アクションには、ツールの `browser` パラメータを使用してください。
+</Note>

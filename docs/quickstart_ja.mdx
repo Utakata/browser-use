@@ -1,0 +1,163 @@
+---
+title: "人間向けクイックスタート"
+description: ""
+icon: "rocket"
+---
+
+Browser Use を始めるには、パッケージをインストールし、API キーを含む `.env` ファイルを作成する必要があります。
+
+<Note icon="key" color="#FFC107" iconType="regular">
+`ChatBrowserUse` は [最速かつ最も費用対効果の高いモデル](https://browser-use.com/posts/speed-matters/) を提供し、タスクを 3〜5 倍速く完了します。[新しい API キー](https://cloud.browser-use.com/new-api-key) で $10 分の無料 LLM クレジットを入手して始めましょう。
+</Note>
+
+## 1. Browser-Use のインストール
+
+
+```bash create environment
+pip install uv
+uv venv --python 3.12
+```
+```bash activate environment
+source .venv/bin/activate
+# Windows の場合は `.venv\Scripts\activate` を使用
+```
+```bash install browser-use & chromium
+uv pip install browser-use
+uvx browser-use install
+```
+
+
+## 2. お気に入りの LLM を選択
+`.env` ファイルを作成し、API キーを追加します。
+
+<Callout icon="key" iconType="regular">
+ブラウザ自動化タスクに最適化された ChatBrowserUse（最高の精度 + 最速の速度 + 最低のトークンコスト）の使用をお勧めします。まだお持ちではありませんか？[こちら](https://cloud.browser-use.com/new-api-key) で試用できる **$10** を差し上げます。
+</Callout>
+
+```bash .env
+touch .env
+```
+
+<Info>Windows では `echo. > .env` を使用してください</Info>
+
+その後、API キーをファイルに追加します。
+
+<CodeGroup>
+```bash Browser Use
+# .env ファイルにキーを追加
+BROWSER_USE_API_KEY=
+# https://cloud.browser-use.com/new-api-key で $10 分の無料クレジットを取得
+```
+```bash Google
+# .env ファイルにキーを追加
+GOOGLE_API_KEY=
+# https://aistudio.google.com/app/u/1/apikey?pli=1 から無料の Gemini API キーを取得
+```
+```bash OpenAI
+# .env ファイルにキーを追加
+OPENAI_API_KEY=
+```
+```bash Anthropic
+# .env ファイルにキーを追加
+ANTHROPIC_API_KEY=
+```
+</CodeGroup>
+
+詳細は [サポートされているモデル](/supported-models) を参照してください。
+
+## 3. 最初のエージェントを実行
+
+<CodeGroup>
+```python Browser Use
+from browser_use import Agent, ChatBrowserUse
+from dotenv import load_dotenv
+import asyncio
+
+load_dotenv()
+
+async def main():
+    llm = ChatBrowserUse()
+    task = "Show HN のナンバー1の投稿を見つける"
+    agent = Agent(task=task, llm=llm)
+    await agent.run()
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+```python Google
+from browser_use import Agent, ChatGoogle
+from dotenv import load_dotenv
+import asyncio
+
+load_dotenv()
+
+async def main():
+    llm = ChatGoogle(model="gemini-flash-latest")
+    task = "Show HN のナンバー1の投稿を見つける"
+    agent = Agent(task=task, llm=llm)
+    await agent.run()
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+```python OpenAI
+from browser_use import Agent, ChatOpenAI
+from dotenv import load_dotenv
+import asyncio
+
+load_dotenv()
+
+async def main():
+    llm = ChatOpenAI(model="gpt-4.1-mini")
+    task = "Show HN のナンバー1の投稿を見つける"
+    agent = Agent(task=task, llm=llm)
+    await agent.run()
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+```python Anthropic
+from browser_use import Agent, ChatAnthropic
+from dotenv import load_dotenv
+import asyncio
+
+load_dotenv()
+
+async def main():
+    llm = ChatAnthropic(model='claude-sonnet-4-0', temperature=0.0)
+    task = "Show HN のナンバー1の投稿を見つける"
+    agent = Agent(task=task, llm=llm)
+    await agent.run()
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+</CodeGroup>
+
+<Note> カスタムブラウザは1行で設定できます。詳細は <a href = "customize/browser/basics">ブラウザ</a> をご覧ください。</Note>
+
+## 4. 本番環境への移行
+
+サンドボックスは、**Browser-Use を本番環境で実行する最も簡単な方法**です。エージェント、ブラウザ、永続性、認証、Cookie、LLM の管理は私たちが行います。また、エージェントがブラウザのすぐそばで実行されるため、レイテンシーが最小限であり、**デプロイするための最速の方法**でもあります。
+
+認証付きで本番環境で実行するには、関数に `@sandbox` を追加するだけです：
+
+```python
+import asyncio
+from browser_use import Browser, sandbox, ChatBrowserUse
+from browser_use.agent.service import Agent
+
+@sandbox(cloud_profile_id='your-profile-id')
+async def production_task(browser: Browser):
+    agent = Agent(
+        task="認証が必要なタスク",
+        browser=browser,
+        llm=ChatBrowserUse(),
+    )
+    await agent.run()
+
+if __name__ == "__main__":
+    asyncio.run(production_task())
+```
+
+Cookie をクラウドに同期する方法については、[本番環境への移行](/production) を参照してください。

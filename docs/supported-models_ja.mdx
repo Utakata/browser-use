@@ -1,0 +1,396 @@
+---
+title: "サポートされているモデル"
+description: "お気に入りの LLM を選択"
+icon: "microchip-ai"
+
+---
+
+### Browser Use [例](https://github.com/browser-use/browser-use/blob/main/examples/models/browser_use_llm.py)
+
+`ChatBrowserUse()` は、トップモデルの精度に匹敵しつつ、タスクを **3〜5倍** 速く完了する、最適化された社内モデルです。[ブログ記事を見る→](https://browser-use.com/posts/speed-matters)
+
+```python
+from browser_use import Agent, ChatBrowserUse
+
+# モデルを初期化
+llm = ChatBrowserUse()
+
+# モデルを使用してエージェントを作成
+agent = Agent(
+    task="...", # あなたのタスク
+    llm=llm
+)
+```
+
+必要な環境変数：
+
+```bash .env
+BROWSER_USE_API_KEY=
+```
+
+[Browser Use Cloud](https://cloud.browser-use.com/new-api-key) から API キーを取得してください。新規登録で、OAuth 経由なら $10、メール経由なら $1 の無料クレジットを獲得できます。
+
+#### 価格
+
+ChatBrowserUse は、100万トークンあたりで最高の価格設定を提供します：
+
+| トークンタイプ | 100万トークンあたりの価格 |
+|------------|---------------------|
+| 入力トークン | $0.20 |
+| キャッシュされたトークン | $0.02 |
+| 出力トークン | $2.00 |
+
+
+### Google Gemini [例](https://github.com/browser-use/browser-use/blob/main/examples/models/gemini.py)
+
+<Warning>
+`GEMINI_API_KEY` は非推奨であり、2025年5月時点で `GOOGLE_API_KEY` という名前にする必要があります。
+</Warning>
+
+```python
+from browser_use import Agent, ChatGoogle
+from dotenv import load_dotenv
+
+# GOOGLE_API_KEY を環境変数に読み込む
+load_dotenv()
+
+# モデルを初期化
+llm = ChatGoogle(model='gemini-flash-latest')
+
+# モデルを使用してエージェントを作成
+agent = Agent(
+    task="あなたのタスク",
+    llm=llm
+)
+```
+
+必要な環境変数：
+
+```bash .env
+GOOGLE_API_KEY=
+```
+
+
+### OpenAI [例](https://github.com/browser-use/browser-use/blob/main/examples/models/gpt-4.1.py)
+
+最高の精度を得るには `O3` モデルが推奨されます。
+
+```python
+from browser_use import Agent, ChatOpenAI
+
+# モデルを初期化
+llm = ChatOpenAI(
+    model="o3",
+)
+
+# モデルを使用してエージェントを作成
+agent = Agent(
+    task="...", # あなたのタスク
+    llm=llm
+)
+```
+
+必要な環境変数：
+
+```bash .env
+OPENAI_API_KEY=
+```
+
+<Info>
+  カスタム URL（または通常の OpenAI API 呼び出しに入るその他のパラメータ）を使用して `ChatOpenAI` クラスにモデル名を渡すことで、任意の OpenAI 互換モデルを使用できます。
+</Info>
+
+### Anthropic [例](https://github.com/browser-use/browser-use/blob/main/examples/models/claude-4-sonnet.py)
+
+```python
+from browser_use import Agent, ChatAnthropic
+
+# モデルを初期化
+llm = ChatAnthropic(
+    model="claude-sonnet-4-0",
+)
+
+# モデルを使用してエージェントを作成
+agent = Agent(
+    task="...", # あなたのタスク
+    llm=llm
+)
+```
+
+そして変数を追加します：
+
+```bash .env
+ANTHROPIC_API_KEY=
+```
+
+### Azure OpenAI [例](https://github.com/browser-use/browser-use/blob/main/examples/models/azure_openai.py)
+
+```python
+from browser_use import Agent, ChatAzureOpenAI
+from pydantic import SecretStr
+import os
+
+# モデルを初期化
+llm = ChatAzureOpenAI(
+    model="o4-mini",
+)
+
+# モデルを使用してエージェントを作成
+agent = Agent(
+    task="...", # あなたのタスク
+    llm=llm
+)
+```
+
+必要な環境変数：
+
+```bash .env
+AZURE_OPENAI_ENDPOINT=https://your-endpoint.openai.azure.com/
+AZURE_OPENAI_API_KEY=
+```
+
+### AWS Bedrock [例](https://github.com/browser-use/browser-use/blob/main/examples/models/aws.py)
+
+AWS Bedrock は、単一の API を通じて複数のモデルプロバイダーへのアクセスを提供します。一般的な AWS Bedrock クライアントと、プロバイダー固有の便利なクラスの両方をサポートしています。
+
+#### 一般的な AWS Bedrock（すべてのプロバイダーをサポート）
+
+```python
+from browser_use import Agent, ChatAWSBedrock
+
+# 任意の Bedrock モデル（Anthropic, Meta, AI21 など）で動作します
+llm = ChatAWSBedrock(
+    model="anthropic.claude-3-5-sonnet-20240620-v1:0",  # または任意の Bedrock モデル
+    aws_region="us-east-1",
+)
+
+# モデルを使用してエージェントを作成
+agent = Agent(
+    task="あなたのタスク",
+    llm=llm
+)
+```
+
+#### AWS Bedrock 経由の Anthropic Claude（便利なクラス）
+
+```python
+from browser_use import Agent, ChatAnthropicBedrock
+
+# Claude のデフォルト値を持つ Anthropic 固有のクラス
+llm = ChatAnthropicBedrock(
+    model="anthropic.claude-3-5-sonnet-20240620-v1:0",
+    aws_region="us-east-1",
+)
+
+# モデルを使用してエージェントを作成
+agent = Agent(
+    task="あなたのタスク",
+    llm=llm
+)
+```
+
+#### AWS 認証
+
+必要な環境変数：
+
+```bash .env
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_DEFAULT_REGION=us-east-1
+```
+
+環境変数の代わりに AWS プロファイルまたは IAM ロールを使用することもできます。実装は以下をサポートしています：
+
+- 環境変数 (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`)
+- AWS プロファイルと認証情報ファイル
+- IAM ロール（EC2 上で実行する場合）
+- 一時的な認証情報のためのセッショントークン
+- AWS SSO 認証 (`aws_sso_auth=True`)
+
+## Groq [例](https://github.com/browser-use/browser-use/blob/main/examples/models/llama4-groq.py)
+
+```python
+from browser_use import Agent, ChatGroq
+
+llm = ChatGroq(model="meta-llama/llama-4-maverick-17b-128e-instruct")
+
+agent = Agent(
+    task="あなたのタスク",
+    llm=llm
+)
+```
+
+必要な環境変数：
+
+```bash .env
+GROQ_API_KEY=
+```
+
+## Oracle Cloud Infrastructure (OCI) [例](https://github.com/browser-use/browser-use/blob/main/examples/models/oci_models.py)
+
+OCI は、Generative AI サービスを通じて、Meta Llama、Cohere、その他のプロバイダーを含むさまざまな生成 AI モデルへのアクセスを提供します。
+
+```python
+from browser_use import Agent, ChatOCIRaw
+
+# OCI モデルを初期化
+llm = ChatOCIRaw(
+    model_id="ocid1.generativeaimodel.oc1.us-chicago-1.amaaaaaask7dceya...",
+    service_endpoint="https://inference.generativeai.us-chicago-1.oci.oraclecloud.com",
+    compartment_id="ocid1.tenancy.oc1..aaaaaaaayeiis5uk2nuubznrekd...",
+    provider="meta",  # または "cohere"
+    temperature=0.7,
+    max_tokens=800,
+    top_p=0.9,
+    auth_type="API_KEY",
+    auth_profile="DEFAULT"
+)
+
+# モデルを使用してエージェントを作成
+agent = Agent(
+    task="あなたのタスク",
+    llm=llm
+)
+```
+
+必要なセットアップ：
+1. `~/.oci/config` に OCI 構成ファイルを設定
+2. テナンシーで OCI Generative AI モデルへのアクセス権を持つこと
+3. OCI Python SDK をインストール: `uv add oci` または `pip install oci`
+
+サポートされている認証方法：
+- `API_KEY`: API キー認証を使用（デフォルト）
+- `INSTANCE_PRINCIPAL`: インスタンスプリンシパル認証を使用
+- `RESOURCE_PRINCIPAL`: リソースプリンシパル認証を使用
+
+## Ollama
+
+1. Ollama をインストール: https://github.com/ollama/ollama
+2. `ollama serve` を実行してサーバーを起動
+3. 新しいターミナルで、使用したいモデルをインストール: `ollama pull llama3.1:8b` (4.9GB あります)
+
+```python
+from browser_use import Agent, ChatOllama
+
+llm = ChatOllama(model="llama3.1:8b")
+```
+
+## Langchain
+
+Browser Use で Langchain を使用する方法の [例](https://github.com/browser-use/browser-use/blob/main/examples/models/langchain)。
+
+## Qwen [例](https://github.com/browser-use/browser-use/blob/main/examples/models/qwen.py)
+
+現在、Browser Use には `qwen-vl-max` のみが推奨されています。`qwen-max` を含む他の Qwen モデルには、アクションスキーマ形式に問題があります。
+小さい Qwen モデルは、誤ったアクションスキーマ形式（例：`[{"navigate": {"url": "google.com"}}]` の代わりに `actions: [{"navigate": "google.com"}]`）を返す場合があります。他のモデルを使用したい場合は、プロンプトに正しいアクション形式の具体的な例を追加してください。
+
+```python
+from browser_use import Agent, ChatOpenAI
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+# https://modelstudio.console.alibabacloud.com/?tab=playground#/api-key から API キーを取得
+api_key = os.getenv('ALIBABA_CLOUD')
+base_url = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'
+
+llm = ChatOpenAI(model='qwen-vl-max', api_key=api_key, base_url=base_url)
+
+agent = Agent(
+    task="あなたのタスク",
+    llm=llm,
+    use_vision=True
+)
+```
+
+必要な環境変数：
+
+```bash .env
+ALIBABA_CLOUD=
+```
+
+## ModelScope [例](https://github.com/browser-use/browser-use/blob/main/examples/models/modelscope_example.py)
+
+```python
+from browser_use import Agent, ChatOpenAI
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+# https://www.modelscope.cn/docs/model-service/API-Inference/intro から API キーを取得
+api_key = os.getenv('MODELSCOPE_API_KEY')
+base_url = 'https://api-inference.modelscope.cn/v1/'
+
+llm = ChatOpenAI(model='Qwen/Qwen2.5-VL-72B-Instruct', api_key=api_key, base_url=base_url)
+
+agent = Agent(
+    task="あなたのタスク",
+    llm=llm,
+    use_vision=True
+)
+```
+
+必要な環境変数：
+
+```bash .env
+MODELSCOPE_API_KEY=
+```
+
+### Vercel AI Gateway [例](https://github.com/browser-use/browser-use/blob/main/examples/models/vercel_ai_gateway.py)
+
+Vercel AI Gateway は、レート制限、キャッシング、モニタリングなどの機能を備えた、さまざまな AI プロバイダーへのプロキシとして機能する OpenAI 互換の API エンドポイントを提供します。
+
+利用可能なすべてのモデルを確認するには、次をご覧ください: https://ai-gateway.vercel.sh/v1/models
+
+```python
+from browser_use import Agent, ChatVercel
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+# API キーを取得 (https://vercel.com/ai-gateway)
+api_key = os.getenv('VERCEL_API_KEY')
+if not api_key:
+    raise ValueError('VERCEL_API_KEY is not set')
+
+# 基本的な使用法
+llm = ChatVercel(
+    model='openai/gpt-4o',
+    api_key=api_key,
+)
+
+# プロバイダーオプション付き - 使用するプロバイダーと順序を制御
+# これは最初に Vertex AI を試行し、Vertex が失敗した場合に Anthropic にフォールバックします
+llm_with_provider_options = ChatVercel(
+    model='anthropic/claude-sonnet-4',
+    api_key=api_key,
+    provider_options={
+        'gateway': {
+            'order': ['vertex', 'anthropic']  # Try Vertex AI first, then Anthropic
+        }
+    },
+)
+
+agent = Agent(
+    task="あなたのタスク",
+    llm=llm
+)
+```
+
+必要な環境変数：
+
+```bash .env
+VERCEL_API_KEY=
+```
+
+## その他のモデル (DeepSeek, Novita, X...)
+
+OpenAI 互換 API を介して呼び出すことができる他のすべてのモデルをサポートしています。より多くのプロバイダーのための PR を歓迎します。
+
+**利用可能な例:**
+- [DeepSeek](https://github.com/browser-use/browser-use/blob/main/examples/models/deepseek-chat.py)
+- [Novita](https://github.com/browser-use/browser-use/blob/main/examples/models/novita.py)
+- [OpenRouter](https://github.com/browser-use/browser-use/blob/main/examples/models/openrouter.py)

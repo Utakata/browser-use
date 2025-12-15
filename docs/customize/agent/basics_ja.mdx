@@ -1,0 +1,29 @@
+---
+title: "基本"
+description: ""
+icon: "play"
+mode: "wide"
+---
+
+
+```python
+from browser_use import Agent, ChatBrowserUse
+
+agent = Agent(
+    task="AI に関する最新ニュースを検索",
+    llm=ChatBrowserUse(),
+)
+
+async def main():
+    history = await agent.run(max_steps=100)
+```
+
+- `task`: 自動化したいタスク。
+- `llm`: お気に入りの LLM。<a href="/supported-models">サポートされているモデル</a> を参照してください。
+
+
+エージェントは非同期の `run()` メソッドを使用して実行されます：
+
+- `max_steps` (デフォルト: `100`): エージェントが実行できる最大ステップ数。
+
+すべてのカスタマイズ可能なパラメータは <a href = "/customize/agent/all-parameters">こちら</a> で確認できます。

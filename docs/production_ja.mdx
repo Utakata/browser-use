@@ -1,0 +1,66 @@
+---
+title: "本番環境への移行"
+description: "`@sandbox` ラッパーを使用してローカルの Browser-Use コードを本番環境にデプロイし、数百万のエージェントにスケールします"
+icon: "rocket-launch"
+---
+
+## 1. 基本的なデプロイ
+
+既存のローカルコードを `@sandbox()` でラップします：
+
+```python
+from browser_use import Browser, sandbox, ChatBrowserUse
+from browser_use.agent.service import Agent
+import asyncio
+
+@sandbox()
+async def my_task(browser: Browser):
+    agent = Agent(task="HN のトップ記事を見つける", browser=browser, llm=ChatBrowserUse())
+    await agent.run()
+
+# 通常の非同期関数と同様に呼び出すだけです
+asyncio.run(my_task())
+```
+
+
+これだけで、コードは本番環境で大規模に実行されます。エージェント、ブラウザ、永続性、LLM の管理は私たちが行います。
+
+## 2. ステルスのためのプロキシ追加
+
+国別のプロキシを使用して、CAPTCHA、Cloudflare、地域制限を回避します：
+
+```python
+@sandbox(cloud_proxy_country_code='us')  # 米国のプロキシを経由
+async def stealth_task(browser: Browser):
+    agent = Agent(task="あなたのタスク", browser=browser, llm=ChatBrowserUse())
+    await agent.run()
+```
+
+## 3. ローカル Cookie のクラウドへの同期
+
+本番環境でローカル認証を使用するには：
+
+**まず**、[cloud.browser-use.com/new-api-key](https://cloud.browser-use.com/new-api-key) で API キーを作成するか、[Cloud - Profiles](https://cloud.browser-use.com/dashboard/settings?tab=profiles) の指示に従ってください。
+
+**次に**、ローカル Cookie を同期します：
+
+```bash
+export BROWSER_USE_API_KEY=your_key && curl -fsSL https://browser-use.com/profile.sh | sh
+```
+
+これにより、アカウントにログインするブラウザが開きます。`profile_id` が取得できます。
+
+**最後に**、本番環境で使用します：
+
+```python
+@sandbox(cloud_profile_id='your-profile-id')
+async def authenticated_task(browser: Browser):
+    agent = Agent(task="認証が必要なタスク", browser=browser, llm=ChatBrowserUse())
+    await agent.run()
+```
+
+クラウドブラウザはすでにログイン済みです！
+
+---
+
+その他のサンドボックスパラメータとイベントについては、[Sandbox Quickstart](/customize/sandbox/quickstart) を参照してください。
